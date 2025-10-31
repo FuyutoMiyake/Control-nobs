@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health System Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 30px;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid #4dd0e1;
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4dd0e1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Control Knobs Section */
+        .control-knobs {
+            flex: 1;
+        }
+
+        .knob-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 20px;
+        }
+
+        .knob-wrapper {
+            position: relative;
+            width: 80px;
+            height: 80px;
+        }
+
+        .knob {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #3498db, #2980b9);
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .knob:hover {
+            transform: scale(1.05);
+        }
+
+        .knob-indicator {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .knob-indicator::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 25px;
+            background: white;
+            border-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .knob-marks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .knob-marks::before,
+        .knob-marks::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .knob-marks::before {
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 10px;
+        }
+
+        .knob-label {
+            font-size: 14px;
+            color: #4dd0e1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            flex: 1;
+        }
+
+        .knob input[type="range"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* Tick marks around knob */
+        .tick-marks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .tick-marks span {
+            position: absolute;
+            width: 2px;
+            height: 8px;
+            background: rgba(77, 208, 225, 0.5);
+            left: 50%;
+            transform-origin: center 40px;
+        }
+
+        /* Performance Measures Section */
+        .performance-measures {
+            flex: 1;
+        }
+
+        .measure-container {
+            margin-bottom: 30px;
+        }
+
+        .measure-label {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #4dd0e1;
+        }
+
+        .bar-chart {
+            display: flex;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .bar-segment {
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .bar-filled {
+            background: linear-gradient(90deg, #4dd0e1, #26c6da);
+        }
+
+        .bar-empty {
+            background: rgba(30, 60, 114, 0.5);
+        }
+
+        /* System Goals Section */
+        .system-goals {
+            flex: 1;
+        }
+
+        .goal-container {
+            margin-bottom: 40px;
+        }
+
+        .goal-label {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #4dd0e1;
+            text-align: center;
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 200px;
+            height: 100px;
+            margin: 0 auto;
+        }
+
+        .gauge {
+            width: 200px;
+            height: 100px;
+            position: relative;
+        }
+
+        .gauge-background {
+            position: absolute;
+            width: 200px;
+            height: 100px;
+            border: 8px solid rgba(77, 208, 225, 0.2);
+            border-bottom: none;
+            border-radius: 100px 100px 0 0;
+        }
+
+        .gauge-fill {
+            position: absolute;
+            width: 200px;
+            height: 100px;
+            border: 8px solid #4dd0e1;
+            border-bottom: none;
+            border-radius: 100px 100px 0 0;
+            transform-origin: center bottom;
+            transition: transform 0.5s ease;
+        }
+
+        .gauge-needle {
+            position: absolute;
+            width: 4px;
+            height: 80px;
+            background: white;
+            bottom: 0;
+            left: 50%;
+            transform-origin: center bottom;
+            transform: translateX(-50%) rotate(0deg);
+            transition: transform 0.5s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .gauge-center {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #4dd0e1;
+            border-radius: 50%;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 12px;
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(77, 208, 225, 0.8);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Arrow */
+        .arrow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0.3;
+        }
+
+        .arrow {
+            width: 0;
+            height: 0;
+            border-top: 30px solid transparent;
+            border-bottom: 30px solid transparent;
+            border-left: 50px solid #4dd0e1;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Control Knobs Section -->
+        <div class="section control-knobs">
+            <h2 class="section-title">The Health System</h2>
+
+            <div class="knob-container">
+                <div class="knob-wrapper">
+                    <div class="knob">
+                        <input type="range" min="0" max="100" value="50" id="financing">
+                        <div class="knob-indicator" id="financing-indicator"></div>
+                        <div class="tick-marks">
+                            <span style="transform: rotate(0deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(30deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(60deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(90deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(120deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(150deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(180deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(210deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(240deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(270deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(300deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(330deg) translateX(-50%);"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="knob-label">Financing</div>
+            </div>
+
+            <div class="knob-container">
+                <div class="knob-wrapper">
+                    <div class="knob">
+                        <input type="range" min="0" max="100" value="50" id="payment">
+                        <div class="knob-indicator" id="payment-indicator"></div>
+                        <div class="tick-marks">
+                            <span style="transform: rotate(0deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(30deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(60deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(90deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(120deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(150deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(180deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(210deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(240deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(270deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(300deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(330deg) translateX(-50%);"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="knob-label">Payment</div>
+            </div>
+
+            <div class="knob-container">
+                <div class="knob-wrapper">
+                    <div class="knob">
+                        <input type="range" min="0" max="100" value="50" id="organization">
+                        <div class="knob-indicator" id="organization-indicator"></div>
+                        <div class="tick-marks">
+                            <span style="transform: rotate(0deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(30deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(60deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(90deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(120deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(150deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(180deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(210deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(240deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(270deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(300deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(330deg) translateX(-50%);"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="knob-label">Organization</div>
+            </div>
+
+            <div class="knob-container">
+                <div class="knob-wrapper">
+                    <div class="knob">
+                        <input type="range" min="0" max="100" value="50" id="regulation">
+                        <div class="knob-indicator" id="regulation-indicator"></div>
+                        <div class="tick-marks">
+                            <span style="transform: rotate(0deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(30deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(60deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(90deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(120deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(150deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(180deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(210deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(240deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(270deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(300deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(330deg) translateX(-50%);"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="knob-label">Regulation</div>
+            </div>
+
+            <div class="knob-container">
+                <div class="knob-wrapper">
+                    <div class="knob">
+                        <input type="range" min="0" max="100" value="50" id="persuasion">
+                        <div class="knob-indicator" id="persuasion-indicator"></div>
+                        <div class="tick-marks">
+                            <span style="transform: rotate(0deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(30deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(60deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(90deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(120deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(150deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(180deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(210deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(240deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(270deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(300deg) translateX(-50%);"></span>
+                            <span style="transform: rotate(330deg) translateX(-50%);"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="knob-label">Persuasion</div>
+            </div>
+
+            <div class="subtitle">Control Knobs</div>
+        </div>
+
+        <!-- Performance Measures Section -->
+        <div class="section performance-measures">
+            <h2 class="section-title">&nbsp;</h2>
+
+            <div class="measure-container">
+                <div class="measure-label">Efficiency</div>
+                <div class="bar-chart">
+                    <div class="bar-segment bar-filled" id="efficiency-bar" style="width: 50%;"></div>
+                    <div class="bar-segment bar-empty" style="flex: 1;"></div>
+                </div>
+            </div>
+
+            <div class="measure-container">
+                <div class="measure-label">Quality</div>
+                <div class="bar-chart">
+                    <div class="bar-segment bar-filled" id="quality-bar" style="width: 50%;"></div>
+                    <div class="bar-segment bar-empty" style="flex: 1;"></div>
+                </div>
+            </div>
+
+            <div class="measure-container">
+                <div class="measure-label">Access</div>
+                <div class="bar-chart">
+                    <div class="bar-segment bar-filled" id="access-bar" style="width: 50%;"></div>
+                    <div class="bar-segment bar-empty" style="flex: 1;"></div>
+                </div>
+            </div>
+
+            <div class="subtitle">Intermediate<br>Performance<br>Measures</div>
+        </div>
+
+        <!-- Arrow -->
+        <div class="arrow-container">
+            <div class="arrow"></div>
+        </div>
+
+        <!-- System Goals Section -->
+        <div class="section system-goals">
+            <h2 class="section-title">Target Population<br>and Equity</h2>
+
+            <div class="goal-container">
+                <div class="goal-label">Health Status</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-background"></div>
+                        <div class="gauge-needle" id="health-needle"></div>
+                        <div class="gauge-center"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="goal-container">
+                <div class="goal-label">Public Satisfaction</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-background"></div>
+                        <div class="gauge-needle" id="satisfaction-needle"></div>
+                        <div class="gauge-center"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="goal-container">
+                <div class="goal-label">Financial Risk Protection</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-background"></div>
+                        <div class="gauge-needle" id="financial-needle"></div>
+                        <div class="gauge-center"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="subtitle">System<br>Performance<br>Goals</div>
+        </div>
+    </div>
+
+    <script>
+        // Get all control inputs
+        const controls = {
+            financing: document.getElementById('financing'),
+            payment: document.getElementById('payment'),
+            organization: document.getElementById('organization'),
+            regulation: document.getElementById('regulation'),
+            persuasion: document.getElementById('persuasion')
+        };
+
+        // Get all display elements
+        const displays = {
+            efficiency: document.getElementById('efficiency-bar'),
+            quality: document.getElementById('quality-bar'),
+            access: document.getElementById('access-bar'),
+            healthNeedle: document.getElementById('health-needle'),
+            satisfactionNeedle: document.getElementById('satisfaction-needle'),
+            financialNeedle: document.getElementById('financial-needle')
+        };
+
+        // Get knob indicators
+        const indicators = {
+            financing: document.getElementById('financing-indicator'),
+            payment: document.getElementById('payment-indicator'),
+            organization: document.getElementById('organization-indicator'),
+            regulation: document.getElementById('regulation-indicator'),
+            persuasion: document.getElementById('persuasion-indicator')
+        };
+
+        // Update function
+        function updateDashboard() {
+            // Get control values
+            const values = {
+                financing: parseFloat(controls.financing.value),
+                payment: parseFloat(controls.payment.value),
+                organization: parseFloat(controls.organization.value),
+                regulation: parseFloat(controls.regulation.value),
+                persuasion: parseFloat(controls.persuasion.value)
+            };
+
+            // Update knob indicators
+            for (const [key, indicator] of Object.entries(indicators)) {
+                const rotation = (values[key] / 100) * 270 - 135;
+                indicator.style.transform = `rotate(${rotation}deg)`;
+            }
+
+            // Calculate intermediate performance measures
+            // These calculations create realistic relationships between controls and measures
+            const efficiency = Math.min(100,
+                values.financing * 0.3 +
+                values.payment * 0.4 +
+                values.organization * 0.3
+            );
+
+            const quality = Math.min(100,
+                values.regulation * 0.4 +
+                values.organization * 0.3 +
+                values.persuasion * 0.3
+            );
+
+            const access = Math.min(100,
+                values.financing * 0.35 +
+                values.payment * 0.25 +
+                values.persuasion * 0.4
+            );
+
+            // Update bar charts
+            displays.efficiency.style.width = efficiency + '%';
+            displays.quality.style.width = quality + '%';
+            displays.access.style.width = access + '%';
+
+            // Calculate system performance goals
+            // These are influenced by the intermediate measures
+            const healthStatus = Math.min(100,
+                efficiency * 0.3 +
+                quality * 0.5 +
+                access * 0.2
+            );
+
+            const publicSatisfaction = Math.min(100,
+                efficiency * 0.2 +
+                quality * 0.4 +
+                access * 0.4
+            );
+
+            const financialRisk = Math.min(100,
+                efficiency * 0.4 +
+                quality * 0.2 +
+                access * 0.4
+            );
+
+            // Update gauge needles (convert to rotation angle)
+            // -90 degrees = 0%, 0 degrees = 50%, 90 degrees = 100%
+            displays.healthNeedle.style.transform = `translateX(-50%) rotate(${(healthStatus / 100) * 180 - 90}deg)`;
+            displays.satisfactionNeedle.style.transform = `translateX(-50%) rotate(${(publicSatisfaction / 100) * 180 - 90}deg)`;
+            displays.financialNeedle.style.transform = `translateX(-50%) rotate(${(financialRisk / 100) * 180 - 90}deg)`;
+        }
+
+        // Add event listeners to all controls
+        for (const control of Object.values(controls)) {
+            control.addEventListener('input', updateDashboard);
+        }
+
+        // Initialize dashboard
+        updateDashboard();
+    </script>
+</body>
+</html>

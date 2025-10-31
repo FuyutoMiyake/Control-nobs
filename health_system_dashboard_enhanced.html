@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health System Performance Dashboard - Enhanced Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .dashboard {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 1400px;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr 1fr;
+            gap: 40px;
+            position: relative;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(77, 208, 225, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4dd0e1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .control-item {
+            margin-bottom: 30px;
+        }
+
+        .control-label {
+            font-size: 14px;
+            color: #b3e5fc;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .knob-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100px;
+            position: relative;
+        }
+
+        .knob {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4dd0e1 0%, #00acc1 100%);
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .knob:hover {
+            transform: scale(1.1);
+        }
+
+        .knob::before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 40px;
+            background: #fff;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 4px;
+        }
+
+        .knob input {
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .value-display {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #4dd0e1;
+        }
+
+        .intermediate-section .metric {
+            margin-bottom: 30px;
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #b3e5fc;
+            margin-bottom: 10px;
+        }
+
+        .bar-container {
+            background: rgba(0, 0, 0, 0.2);
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-segments {
+            display: flex;
+            height: 100%;
+        }
+
+        .bar-segment {
+            flex: 1;
+            background: rgba(77, 208, 225, 0.2);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background 0.3s ease;
+        }
+
+        .bar-segment.bar-filled {
+            background: linear-gradient(90deg, #4dd0e1 0%, #00acc1 100%);
+        }
+
+        .target-section .goal {
+            margin-bottom: 40px;
+        }
+
+        .goal-label {
+            font-size: 14px;
+            color: #b3e5fc;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .gauge-container {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            height: 120px;
+        }
+
+        .gauge {
+            width: 200px;
+            height: 100px;
+            position: relative;
+        }
+
+        .gauge-arc {
+            width: 100%;
+            height: 100%;
+            border: 15px solid rgba(77, 208, 225, 0.2);
+            border-bottom: none;
+            border-radius: 100px 100px 0 0;
+            position: relative;
+        }
+
+        .gauge-fill {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 15px solid transparent;
+            border-bottom: none;
+            border-radius: 100px 100px 0 0;
+            border-color: #4dd0e1;
+            transition: transform 0.3s ease;
+            transform-origin: center bottom;
+        }
+
+        .gauge-needle {
+            position: absolute;
+            width: 4px;
+            height: 70px;
+            background: #ff9800;
+            bottom: 0;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-90deg);
+            transition: transform 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .gauge-value {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 18px;
+            font-weight: 600;
+            color: #4dd0e1;
+        }
+
+        /* Demo Controls Styling */
+        .demo-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            border-radius: 50px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(77, 208, 225, 0.3);
+        }
+
+        .demo-btn {
+            padding: 10px 20px;
+            background: rgba(77, 208, 225, 0.2);
+            border: 2px solid #4dd0e1;
+            border-radius: 25px;
+            color: #4dd0e1;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .demo-btn:hover {
+            background: rgba(77, 208, 225, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(77, 208, 225, 0.4);
+        }
+
+        .demo-btn.active {
+            background: #4dd0e1;
+            color: #1e3c72;
+            font-weight: 700;
+        }
+
+        .demo-btn.reset {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: #f44336;
+            color: #f44336;
+        }
+
+        .demo-btn.reset:hover {
+            background: rgba(244, 67, 54, 0.4);
+        }
+
+        /* Overlay Container and Styles */
+        .overlay-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .overlay {
+            position: absolute;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none;
+        }
+
+        .overlay.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .overlay-text {
+            background: rgba(0, 0, 0, 0.85);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ff9800;
+            position: relative;
+        }
+
+        /* Challenge Overlays - Orange theme */
+        .overlay.challenge .overlay-text {
+            border-color: #ff9800;
+            background: rgba(255, 152, 0, 0.15);
+            box-shadow: 0 0 20px rgba(255, 152, 0, 0.3);
+        }
+
+        /* Solution Overlays - Green theme */
+        .overlay.solution .overlay-text {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.15);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+
+        /* Main Title for Solutions */
+        .overlay-text.main-title {
+            font-size: 20px;
+            font-weight: 700;
+            padding: 16px 30px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-width: 3px;
+            background: rgba(76, 175, 80, 0.25);
+        }
+
+        /* Specific Overlay Positions */
+        #challenge-1 { top: 15%; left: 10%; }
+        #challenge-2 { top: 30%; left: 12%; }
+        #challenge-3 { top: 45%; left: 10%; }
+        #challenge-4 { top: 60%; left: 12%; }
+        #challenge-5 { top: 75%; left: 10%; }
+
+        #solution-main { top: 5%; left: 50%; transform: translateX(-50%); }
+        #solution-1 { top: 15%; left: 8%; }
+        #solution-2 { top: 28%; left: 10%; }
+        #solution-3 { top: 43%; left: 8%; }
+        #solution-4 { top: 58%; left: 10%; }
+        #solution-5 { top: 73%; left: 8%; }
+        #solution-6 { top: 22%; left: 38%; }
+        #solution-7 { top: 31%; left: 38%; }
+        #solution-8 { top: 40%; left: 38%; }
+        #solution-9 { top: 25%; right: 12%; }
+        #solution-10 { top: 38%; right: 14%; }
+        #solution-11 { top: 52%; right: 12%; }
+        #solution-12 { top: 68%; right: 14%; }
+
+        /* Animation Effects */
+        .dashboard.animating .knob {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); }
+            50% { transform: scale(1.05); box-shadow: 0 8px 25px rgba(77, 208, 225, 0.5); }
+        }
+
+        .dashboard.animating .bar-segment.bar-filled {
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                max-width: 600px;
+            }
+
+            .overlay-text {
+                font-size: 12px;
+                padding: 8px 15px;
+            }
+
+            .overlay-text.main-title {
+                font-size: 16px;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Overlay Container -->
+        <div class="overlay-container" id="overlay-container">
+            <!-- Challenge Overlays (Stage 2) -->
+            <div class="overlay challenge" id="challenge-1" data-stage="2">
+                <div class="overlay-text">Emergency transport budget crisis</div>
+            </div>
+            <div class="overlay challenge" id="challenge-2" data-stage="2">
+                <div class="overlay-text">Zero out-of-pocket for ambulance</div>
+            </div>
+            <div class="overlay challenge" id="challenge-3" data-stage="2">
+                <div class="overlay-text">Emergency transport system overload</div>
+            </div>
+            <div class="overlay challenge" id="challenge-4" data-stage="2">
+                <div class="overlay-text">Welfare transport rules available</div>
+            </div>
+            <div class="overlay challenge" id="challenge-5" data-stage="2">
+                <div class="overlay-text">No emergency transport suppression</div>
+            </div>
+
+            <!-- Solution Overlays (Stages 3 & 4) -->
+            <div class="overlay solution" id="solution-main" data-stage="3">
+                <div class="overlay-text main-title">#7119 Service Expansion</div>
+            </div>
+
+            <div class="overlay solution" id="solution-1" data-stage="3">
+                <div class="overlay-text">Emergency transport budget control</div>
+            </div>
+            <div class="overlay solution" id="solution-2" data-stage="3">
+                <div class="overlay-text">Partial ambulance fee implementation</div>
+            </div>
+            <div class="overlay solution" id="solution-3" data-stage="3">
+                <div class="overlay-text">#7119 System enhancement</div>
+            </div>
+            <div class="overlay solution" id="solution-4" data-stage="3">
+                <div class="overlay-text">Strict welfare transport rule enforcement</div>
+            </div>
+            <div class="overlay solution" id="solution-5" data-stage="3">
+                <div class="overlay-text">Psychological safety through alternative options</div>
+            </div>
+            <div class="overlay solution" id="solution-6" data-stage="3">
+                <div class="overlay-text">Medical triage efficiency</div>
+            </div>
+            <div class="overlay solution" id="solution-7" data-stage="3">
+                <div class="overlay-text">Triage capability enhancement</div>
+            </div>
+            <div class="overlay solution" id="solution-8" data-stage="3">
+                <div class="overlay-text">Concierge-style triage for welfare access</div>
+            </div>
+            <div class="overlay solution" id="solution-9" data-stage="3">
+                <div class="overlay-text">Physical condition improvement</div>
+            </div>
+            <div class="overlay solution" id="solution-10" data-stage="3">
+                <div class="overlay-text">Psychological condition improvement</div>
+            </div>
+            <div class="overlay solution" id="solution-11" data-stage="3">
+                <div class="overlay-text">Fire dept. & medical burden reduction</div>
+            </div>
+            <div class="overlay solution" id="solution-12" data-stage="3">
+                <div class="overlay-text">Fire dept. & medical budget control</div>
+            </div>
+        </div>
+
+        <!-- Health System Controls -->
+        <div class="section">
+            <h2 class="section-title">The Health System</h2>
+            <h3 style="text-align: center; margin-bottom: 20px; color: #b3e5fc; font-size: 14px;">CONTROL KNOBS</h3>
+
+            <div class="control-item">
+                <div class="control-label">Financing</div>
+                <div class="knob-container">
+                    <div class="knob" id="financing-knob">
+                        <input type="range" min="0" max="100" value="50" id="financing">
+                    </div>
+                    <div class="value-display" id="financing-value">50%</div>
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="control-label">Payment</div>
+                <div class="knob-container">
+                    <div class="knob" id="payment-knob">
+                        <input type="range" min="0" max="100" value="50" id="payment">
+                    </div>
+                    <div class="value-display" id="payment-value">50%</div>
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="control-label">Organization</div>
+                <div class="knob-container">
+                    <div class="knob" id="organization-knob">
+                        <input type="range" min="0" max="100" value="50" id="organization">
+                    </div>
+                    <div class="value-display" id="organization-value">50%</div>
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="control-label">Regulation</div>
+                <div class="knob-container">
+                    <div class="knob" id="regulation-knob">
+                        <input type="range" min="0" max="100" value="50" id="regulation">
+                    </div>
+                    <div class="value-display" id="regulation-value">50%</div>
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="control-label">Persuasion</div>
+                <div class="knob-container">
+                    <div class="knob" id="persuasion-knob">
+                        <input type="range" min="0" max="100" value="50" id="persuasion">
+                    </div>
+                    <div class="value-display" id="persuasion-value">50%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Intermediate Performance Measures -->
+        <div class="section intermediate-section">
+            <h2 class="section-title">Performance Measures</h2>
+            <h3 style="text-align: center; margin-bottom: 20px; color: #b3e5fc; font-size: 14px;">INTERMEDIATE PERFORMANCE MEASURES</h3>
+
+            <div class="metric">
+                <div class="metric-label">Efficiency</div>
+                <div class="bar-container">
+                    <div class="bar-segments" id="efficiency-bar">
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-label">Quality</div>
+                <div class="bar-container">
+                    <div class="bar-segments" id="quality-bar">
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metric">
+                <div class="metric-label">Access</div>
+                <div class="bar-container">
+                    <div class="bar-segments" id="access-bar">
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                        <div class="bar-segment"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Target Population and Equity -->
+        <div class="section target-section">
+            <h2 class="section-title">Target Population<br>and Equity</h2>
+            <h3 style="text-align: center; margin-bottom: 20px; color: #b3e5fc; font-size: 14px;">SYSTEM PERFORMANCE GOALS</h3>
+
+            <div class="goal">
+                <div class="goal-label">Health Status</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-arc">
+                            <div class="gauge-fill" id="health-gauge"></div>
+                        </div>
+                        <div class="gauge-needle" id="health-needle"></div>
+                        <div class="gauge-value" id="health-value">50</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="goal">
+                <div class="goal-label">Public Satisfaction</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-arc">
+                            <div class="gauge-fill" id="satisfaction-gauge"></div>
+                        </div>
+                        <div class="gauge-needle" id="satisfaction-needle"></div>
+                        <div class="gauge-value" id="satisfaction-value">50</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="goal">
+                <div class="goal-label">Financial Risk Protection</div>
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-arc">
+                            <div class="gauge-fill" id="financial-gauge"></div>
+                        </div>
+                        <div class="gauge-needle" id="financial-needle"></div>
+                        <div class="gauge-value" id="financial-value">50</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Controls -->
+    <div class="demo-controls">
+        <button id="stage1-btn" class="demo-btn active">Stage 1: Clean UI</button>
+        <button id="stage2-btn" class="demo-btn">Stage 2: Challenges</button>
+        <button id="stage3-btn" class="demo-btn">Stage 3: Solutions</button>
+        <button id="stage4-btn" class="demo-btn">Stage 4: Animated Demo</button>
+        <button id="reset-btn" class="demo-btn reset">Reset</button>
+    </div>
+
+    <script>
+        // Control elements
+        const controls = {
+            financing: document.getElementById('financing'),
+            payment: document.getElementById('payment'),
+            organization: document.getElementById('organization'),
+            regulation: document.getElementById('regulation'),
+            persuasion: document.getElementById('persuasion')
+        };
+
+        // Demo Stage Management System
+        const DemoStageManager = {
+            currentStage: 1,
+            animationInterval: null,
+
+            // Stage configurations
+            stages: {
+                1: {
+                    name: 'Clean UI',
+                    overlays: [],
+                    animate: false,
+                    knobValues: { financing: 50, payment: 50, organization: 50, regulation: 50, persuasion: 50 }
+                },
+                2: {
+                    name: 'Challenges',
+                    overlays: ['challenge'],
+                    animate: false,
+                    knobValues: { financing: 30, payment: 20, organization: 40, regulation: 25, persuasion: 35 }
+                },
+                3: {
+                    name: 'Solutions',
+                    overlays: ['solution'],
+                    animate: false,
+                    knobValues: { financing: 70, payment: 65, organization: 75, regulation: 80, persuasion: 85 }
+                },
+                4: {
+                    name: 'Animated Demo',
+                    overlays: ['solution'],
+                    animate: true,
+                    animationSequence: [
+                        { time: 0, values: { financing: 50, payment: 50, organization: 50, regulation: 50, persuasion: 50 } },
+                        { time: 2000, values: { financing: 70, payment: 55, organization: 60, regulation: 65, persuasion: 70 } },
+                        { time: 4000, values: { financing: 75, payment: 65, organization: 75, regulation: 80, persuasion: 85 } },
+                        { time: 6000, values: { financing: 80, payment: 70, organization: 80, regulation: 85, persuasion: 90 } },
+                        { time: 8000, values: { financing: 75, payment: 65, organization: 75, regulation: 80, persuasion: 85 } }
+                    ]
+                }
+            },
+
+            // Initialize demo controls
+            init() {
+                this.attachEventListeners();
+                this.goToStage(1);
+            },
+
+            // Attach button event listeners
+            attachEventListeners() {
+                document.getElementById('stage1-btn').addEventListener('click', () => this.goToStage(1));
+                document.getElementById('stage2-btn').addEventListener('click', () => this.goToStage(2));
+                document.getElementById('stage3-btn').addEventListener('click', () => this.goToStage(3));
+                document.getElementById('stage4-btn').addEventListener('click', () => this.goToStage(4));
+                document.getElementById('reset-btn').addEventListener('click', () => this.reset());
+            },
+
+            // Navigate to specific stage
+            goToStage(stageNumber) {
+                this.currentStage = stageNumber;
+                const stage = this.stages[stageNumber];
+
+                // Update button states
+                document.querySelectorAll('.demo-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`stage${stageNumber}-btn`).classList.add('active');
+
+                // Clear any running animations
+                this.stopAnimation();
+
+                // Hide all overlays first
+                this.hideAllOverlays();
+
+                // Show appropriate overlays
+                setTimeout(() => {
+                    this.showOverlays(stage.overlays);
+                }, 300);
+
+                // Set knob values
+                if (stage.knobValues && !stage.animate) {
+                    this.setKnobValues(stage.knobValues);
+                }
+
+                // Start animation if needed
+                if (stage.animate) {
+                    this.startAnimation();
+                }
+
+                // Toggle animation class on dashboard
+                const dashboard = document.querySelector('.dashboard');
+                if (stage.animate) {
+                    dashboard.classList.add('animating');
+                } else {
+                    dashboard.classList.remove('animating');
+                }
+            },
+
+            // Hide all overlays
+            hideAllOverlays() {
+                document.querySelectorAll('.overlay').forEach(overlay => {
+                    overlay.classList.remove('visible');
+                });
+            },
+
+            // Show specific overlay types
+            showOverlays(types) {
+                if (types.length === 0) return;
+
+                types.forEach(type => {
+                    const overlays = document.querySelectorAll(`.overlay.${type}`);
+                    overlays.forEach((overlay, index) => {
+                        setTimeout(() => {
+                            overlay.classList.add('visible');
+                        }, index * 100); // Stagger by 100ms
+                    });
+                });
+            },
+
+            // Set knob values
+            setKnobValues(values, duration = 1000) {
+                const startValues = {};
+                const endValues = values;
+
+                // Get current values
+                for (const key in values) {
+                    startValues[key] = parseFloat(controls[key].value);
+                }
+
+                // Animate transition
+                const startTime = Date.now();
+                const animate = () => {
+                    const elapsed = Date.now() - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+
+                    // Easing function (ease-in-out)
+                    const eased = progress < 0.5
+                        ? 2 * progress * progress
+                        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+
+                    // Update each control
+                    for (const key in values) {
+                        const start = startValues[key];
+                        const end = endValues[key];
+                        const current = start + (end - start) * eased;
+                        controls[key].value = current;
+                    }
+
+                    updateDashboard();
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animate);
+                    }
+                };
+
+                animate();
+            },
+
+            // Start animation sequence for Stage 4
+            startAnimation() {
+                const stage = this.stages[4];
+                let sequenceIndex = 0;
+
+                const runSequence = () => {
+                    if (this.currentStage !== 4) return; // Stop if stage changed
+
+                    const step = stage.animationSequence[sequenceIndex];
+                    this.setKnobValues(step.values, 1500);
+
+                    sequenceIndex = (sequenceIndex + 1) % stage.animationSequence.length;
+
+                    // Calculate delay until next step
+                    const nextStep = stage.animationSequence[sequenceIndex];
+                    const delay = sequenceIndex === 0 ? 2000 : nextStep.time - step.time;
+
+                    this.animationInterval = setTimeout(runSequence, delay);
+                };
+
+                runSequence();
+            },
+
+            // Stop animation
+            stopAnimation() {
+                if (this.animationInterval) {
+                    clearTimeout(this.animationInterval);
+                    this.animationInterval = null;
+                }
+            },
+
+            // Reset to initial state
+            reset() {
+                this.goToStage(1);
+            }
+        };
+
+        // Update dashboard function
+        function updateDashboard() {
+            // Get control values
+            const values = {
+                financing: parseFloat(controls.financing.value),
+                payment: parseFloat(controls.payment.value),
+                organization: parseFloat(controls.organization.value),
+                regulation: parseFloat(controls.regulation.value),
+                persuasion: parseFloat(controls.persuasion.value)
+            };
+
+            // Update knob rotation
+            for (const key in values) {
+                const knob = document.getElementById(`${key}-knob`);
+                const rotation = (values[key] / 100) * 270 - 135;
+                knob.style.transform = `rotate(${rotation}deg)`;
+                document.getElementById(`${key}-value`).textContent = Math.round(values[key]) + '%';
+            }
+
+            // Calculate intermediate metrics
+            const efficiency = (values.financing * 0.3 + values.payment * 0.2 + values.organization * 0.3 + values.regulation * 0.2) / 100;
+            const quality = (values.organization * 0.4 + values.regulation * 0.3 + values.persuasion * 0.3) / 100;
+            const access = (values.financing * 0.3 + values.payment * 0.3 + values.persuasion * 0.4) / 100;
+
+            // Update bars
+            updateBar('efficiency', efficiency);
+            updateBar('quality', quality);
+            updateBar('access', access);
+
+            // Calculate system goals
+            const health = (efficiency * 0.3 + quality * 0.4 + access * 0.3) * 100;
+            const satisfaction = (quality * 0.4 + access * 0.4 + values.persuasion * 0.02) * 100;
+            const financial = (efficiency * 0.5 + values.financing * 0.003 + values.payment * 0.002) * 100;
+
+            // Update gauges
+            updateGauge('health', health);
+            updateGauge('satisfaction', satisfaction);
+            updateGauge('financial', financial);
+        }
+
+        // Update bar display
+        function updateBar(metricId, value) {
+            const segments = document.querySelectorAll(`#${metricId}-bar .bar-segment`);
+            const filledSegments = Math.round(value * 10);
+
+            segments.forEach((segment, index) => {
+                if (index < filledSegments) {
+                    segment.classList.add('bar-filled');
+                } else {
+                    segment.classList.remove('bar-filled');
+                }
+            });
+        }
+
+        // Update gauge display
+        function updateGauge(gaugeId, value) {
+            const needle = document.getElementById(`${gaugeId}-needle`);
+            const rotation = (value / 100) * 180 - 90;
+            needle.style.transform = `translateX(-50%) rotate(${rotation}deg)`;
+
+            const gauge = document.getElementById(`${gaugeId}-gauge`);
+            const clipPath = `inset(0 ${100 - value}% 0 0)`;
+            gauge.style.clipPath = clipPath;
+
+            document.getElementById(`${gaugeId}-value`).textContent = Math.round(value);
+        }
+
+        // Add event listeners to controls
+        for (const key in controls) {
+            controls[key].addEventListener('input', updateDashboard);
+        }
+
+        // Initialize dashboard
+        updateDashboard();
+
+        // Initialize Demo Manager and start with Stage 2
+        document.addEventListener('DOMContentLoaded', () => {
+            DemoStageManager.init();
+            DemoStageManager.goToStage(2);
+        });
+    </script>
+</body>
+</html>
